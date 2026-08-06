@@ -12,6 +12,7 @@ export default function App() {
     videoUrl,
     setVideoUrl,
     loading,
+    progressMsg,
     error,
     commentsData,
     analyticsData,
@@ -27,6 +28,7 @@ export default function App() {
         setVideoUrl={setVideoUrl}
         onAnalyze={processVideo}
         loading={loading}
+        progressMsg={progressMsg}
       />
 
       <main className="max-w-7xl mx-auto px-6 py-8">

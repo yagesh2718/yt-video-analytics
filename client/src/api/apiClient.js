@@ -5,13 +5,13 @@ const api = axios.create({
 });
 
 export const videoApi = {
-  fetchComments: async (videoUrl, forceRefresh = false) => {
-    const response = await api.post('/fetch-comments', { videoUrl, forceRefresh });
+  fetchComments: async (videoUrl, forceRefresh = false, clientId = null) => {
+    const response = await api.post('/fetch-comments', { videoUrl, forceRefresh, clientId });
     return response.data;
   },
   
-  analyzeVideo: async (videoUrl) => {
-    const response = await api.post('/analyze-video', { videoUrl });
+  analyzeVideo: async (videoUrl, clientId = null) => {
+    const response = await api.post('/analyze-video', { videoUrl, clientId });
     return response.data;
   },
   

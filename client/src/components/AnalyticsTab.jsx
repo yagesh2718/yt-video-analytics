@@ -1,5 +1,6 @@
 import React from 'react';
-import { ThumbsUp, ThumbsDown, CheckCircle2, Clock } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, CheckCircle2, Clock, Download } from 'lucide-react';
+import { jsPDF } from 'jspdf';
 
 export default function AnalyticsTab({ analyticsData }) {
   if (!analyticsData) {
@@ -10,15 +11,70 @@ export default function AnalyticsTab({ analyticsData }) {
     );
   }
 
+  const exportPDF = () => {
+    const doc = new jsPDF();
+    const margin = 20;
+    let yPos = 20;
+
+    doc.setFontSize(22);
+    doc.setTextColor(220, 38, 38);
+    doc.text("YouTube Video AI Analysis", margin, yPos);
+    yPos += 15;
+
+    doc.setFontSize(16);
+    doc.setTextColor(0, 0, 0);
+    doc.text(`Sentiment Score: ${analyticsData.rating} / 5`, margin, yPos);
+    yPos += 10;
+    
+    doc.setFontSize(12);
+    const summaryLines = doc.splitTextToSize(analyticsData.summary || '', 170);
+    doc.text(summaryLines, margin, yPos);
+    yPos += (summaryLines.length * 7) + 10;
+
+    const addSection = (title, items, isTimestamp = false) => {
+      if (!items || items.length === 0) return;
+      if (yPos > 270) { doc.addPage(); yPos = 20; }
+      
+      doc.setFontSize(14);
+      doc.setFont(undefined, 'bold');
+      doc.text(title, margin, yPos);
+      yPos += 8;
+      
+      doc.setFontSize(11);
+      doc.setFont(undefined, 'normal');
+      items.forEach(item => {
+        if (yPos > 280) { doc.addPage(); yPos = 20; }
+        let text = isTimestamp ? `[${item.time}] ${item.description}` : `${item.heading}: ${item.detail}`;
+        const lines = doc.splitTextToSize(text, 170);
+        doc.text(lines, margin, yPos);
+        yPos += lines.length * 6 + 2;
+      });
+      yPos += 5;
+    };
+
+    addSection("What Viewers Liked", analyticsData.pros);
+    addSection("What Viewers Didn't Like", analyticsData.cons);
+    addSection("Bug Fixes & Suggestions", analyticsData.corrections);
+    addSection("Extracted Timestamps", analyticsData.whatsCovered, true);
+
+    doc.save("YouTube_Analysis_Report.pdf");
+  };
+
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 bg-slate-900 border border-slate-800/80 rounded-2xl">
-          <div className="text-xs text-slate-500 uppercase tracking-widest font-semibold mb-1">Sentiment</div>
-          <div className="text-3xl font-extrabold text-amber-400">
-            {analyticsData.rating} <span className="text-lg text-slate-600">/ 5</span>
+      <div className="flex justify-between items-start sm:items-center flex-col sm:flex-row gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-sm">
+          <div className="p-5 bg-slate-900 border border-slate-800/80 rounded-2xl">
+            <div className="text-xs text-slate-500 uppercase tracking-widest font-semibold mb-1">Sentiment</div>
+            <div className="text-3xl font-extrabold text-amber-400">
+              {analyticsData.rating} <span className="text-lg text-slate-600">/ 5</span>
+            </div>
           </div>
         </div>
+        
+        <button onClick={exportPDF} className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 px-5 py-3 rounded-xl text-sm font-semibold transition-colors">
+          <Download className="w-4 h-4" /> Export Report (PDF)
+        </button>
       </div>
 
       <div className="p-6 bg-slate-900 border border-slate-800/80 rounded-2xl space-y-2">
